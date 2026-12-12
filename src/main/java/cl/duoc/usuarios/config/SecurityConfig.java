@@ -95,8 +95,12 @@ public class SecurityConfig {
                 // Health check usado por el despliegue en EC2
                 .requestMatchers("/actuator/health/**").permitAll()
 
-                // Registro y login publicos
-                .requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/auth/login").permitAll()
+                // Registro, login y recuperacion de contrasena publicos
+                .requestMatchers(HttpMethod.POST,
+                    "/api/usuarios",
+                    "/api/auth/login",
+                    "/api/auth/recuperar",
+                    "/api/auth/restablecer").permitAll()
 
                 // Perfil del usuario autenticado (cualquier rol)
                 .requestMatchers("/api/usuarios/me", "/api/usuarios/me/**").authenticated()
