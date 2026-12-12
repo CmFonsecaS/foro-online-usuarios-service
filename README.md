@@ -116,6 +116,11 @@ El microservicio utiliza JWT para autenticar solicitudes y controlar el acceso s
 
 **Importante:** las contraseñas, claves JWT y archivos del wallet no deben publicarse en GitHub.
 
+### Recuperación de contraseña
+
+El proyecto no envía correos. Con `RECUPERACION_SIMULADA=true` el código de verificación se devuelve en la
+respuesta para la demostración local. Por defecto está en `false` y no debe activarse en un ambiente público.
+
 ## 6. Ejecución
 
 ### Requisitos
@@ -154,6 +159,8 @@ URL base:
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | POST | /api/auth/login | Autenticar usuario y obtener JWT |
+| POST | /api/auth/recuperar | Solicitar el código para recuperar la contraseña (vence en 10 minutos) |
+| POST | /api/auth/restablecer | Definir una nueva contraseña con el código |
 
 ### Registro y perfil
 
@@ -315,12 +322,12 @@ actualizarse al iniciar cada sesión.
 ## 13. Pruebas con Postman
 
 La colección `postman/Foro-Online.postman_collection.json` cubre los tres microservicios del sistema:
-39 solicitudes y 41 validaciones automáticas, incluidos los casos de error 400, 401, 403, 404 y 409.
+43 solicitudes y 45 validaciones automáticas, incluidos los casos de error 400, 401, 403, 404 y 409.
 
 | Carpeta | Contenido |
 |---|---|
 | 0. Autenticación | Login de ADMIN, MODERADOR y USUARIO; credenciales incorrectas |
-| 1. usuarios-service | Registro, perfil, listado, cambio de rol, estado y eliminación |
+| 1. usuarios-service | Registro, recuperación de contraseña, perfil, listado, cambio de rol, estado y eliminación |
 | 2. foro-service | Búsqueda, detalle, publicación, edición y comentarios |
 | 3. administracion-service | Banear y reactivar publicaciones y comentarios; CRUD de categorías |
 | 4. Limpieza | Elimina los datos creados durante la prueba |
@@ -328,8 +335,9 @@ La colección `postman/Foro-Online.postman_collection.json` cubre los tres micro
 Uso:
 
 1. Importar la colección en Postman.
-2. Ajustar la variable de colección `baseUrl` con la URL pública de la instancia EC2
-   (la IP cambia si la instancia se reinicia).
+2. En local, `baseUrl` usa el frontend en ejecución (`http://localhost:4200`), que dirige cada ruta a su
+   microservicio. Para probar en AWS, cambiarla por la URL pública de la instancia EC2.
+   La recuperación de contraseña requiere `RECUPERACION_SIMULADA=true`.
 3. Ejecutar primero los logins de la carpeta `0. Autenticación`: guardan los tokens en variables
    que usan las demás solicitudes. También se puede ejecutar la colección completa con *Run collection*.
 
