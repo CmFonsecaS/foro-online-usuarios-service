@@ -264,12 +264,25 @@ Se ejecutó:
 
 Resultado:
 
-- Tests ejecutados: 10 (1 omitido: prueba de contexto que requiere conexión a Oracle)
+- Tests ejecutados: 30 (1 omitido: prueba de contexto que requiere conexión a Oracle)
 - Fallos: 0
 - Errores: 0
 - BUILD SUCCESS
 
-Las pruebas unitarias cubren el servicio de usuarios y la autenticación con JWT.
+Las pruebas cubren los servicios, los controladores REST, la seguridad por rol y la autenticación con JWT.
+
+### Cobertura y SonarQube (local)
+
+`.\mvnw.cmd clean test` genera el reporte de JaCoCo en `target/site/jacoco/index.html`.
+Para analizar el proyecto, con SonarQube iniciado en http://localhost:9000 (PowerShell):
+
+```powershell
+$env:SONAR_HOST_URL = "http://localhost:9000"
+$env:SONAR_TOKEN = "<token>"
+.\mvnw.cmd clean verify sonar:sonar
+```
+
+El resultado queda en http://localhost:9000/dashboard?id=usuarios-service.
 
 ## 11. Scripts SQL
 
