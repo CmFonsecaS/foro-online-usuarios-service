@@ -76,6 +76,8 @@ with open(sys.argv[1], "w", encoding="utf-8") as out:
         out.write(f"{key}={value}\n")
 ' "$env_file"
 printf 'CORS_ORIGINS=*\nJAVA_OPTS=-Xmx400m\n' >> "$env_file"
+# Demostracion: el codigo de recuperacion se muestra en pantalla (no se envian correos)
+printf 'RECUPERACION_SIMULADA=true\n' >> "$env_file"
 chmod 600 "$env_file"
 
 # 4. Reemplazar el contenedor (con respaldo para rollback)

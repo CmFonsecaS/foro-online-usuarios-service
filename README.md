@@ -119,7 +119,9 @@ El microservicio utiliza JWT para autenticar solicitudes y controlar el acceso s
 ### Recuperación de contraseña
 
 El proyecto no envía correos. Con `RECUPERACION_SIMULADA=true` el código de verificación se devuelve en la
-respuesta para la demostración local. Por defecto está en `false` y no debe activarse en un ambiente público.
+respuesta. Por defecto está en `false` y no debe activarse en un sistema con usuarios reales.
+
+El despliegue en AWS lo activa (`ec2/deploy-service.sh`) solo para la demostración, con cuentas de prueba.
 
 ## 6. Ejecución
 
