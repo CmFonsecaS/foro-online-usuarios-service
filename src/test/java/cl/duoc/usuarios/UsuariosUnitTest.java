@@ -7,10 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -18,6 +21,7 @@ import javax.crypto.SecretKey;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -129,6 +133,61 @@ class UsuariosUnitTest {
         usuarioService.cambiarPassword("ana@foro.test",
                 new CambiarPasswordRequest(PASSWORD, "NuevaClave2026!"));
         assertTrue(encoder.matches("NuevaClave2026!", ana.getPasswordHash()));
+    }
+
+    @Test
+    void laNuevaPasswordDebeSerDistinta() {
+        when(usuarioRepository.findByEmail("ana@foro.test"))
+                .thenReturn(Optional.of(usuario(2L, "ana@foro.test", "USUARIO")));
+
+        assertThrows(ResponseStatusException.class, () -> usuarioService.cambiarPassword(
+                "ana@foro.test", new CambiarPasswordRequest(PASSWORD, PASSWORD)));
+    }
+
+    @Test
+    void actualizarPerfilConservandoElCorreo() {
+        when(usuarioRepository.findByEmail("ana@foro.test"))
+                .thenReturn(Optional.of(usuario(2L, "ana@foro.test", "USUARIO")));
+
+        assertEquals("Ana Maria", usuarioService.actualizarPerfil("ana@foro.test",
+                new ActualizarUsuarioRequest(" Ana Maria ", "Ana@foro.test")).nombre());
+        assertEquals("Ana Maria", usuarioService.obtenerPorEmail("ana@foro.test").nombre());
+    }
+
+    // ===== Administracion de usuarios =====
+
+    @Test
+    void administradorCambiaDatosRolYEstado() {
+        Usuario ana = usuario(2L, "ana@foro.test", "USUARIO");
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(ana));
+        when(usuarioRepository.findAll()).thenReturn(List.of(ana));
+        when(rolRepository.findByNombre("MODERADOR")).thenReturn(Optional.of(new Rol("MODERADOR")));
+
+        assertEquals("nuevo@foro.test", usuarioService.actualizarUsuario(
+                2L, new ActualizarUsuarioRequest("Ana", "nuevo@foro.test")).email());
+        assertEquals("MODERADOR", usuarioService.cambiarRol(2L, "MODERADOR").rol());
+        assertEquals("INACTIVO", usuarioService.cambiarEstado(2L, "INACTIVO").estado());
+        assertEquals(1, usuarioService.listarUsuarios().size());
+    }
+
+    @Test
+    void cambiarARolInexistenteLanza404() {
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(usuario(2L, "ana@foro.test", "USUARIO")));
+        when(rolRepository.findByNombre("OTRO")).thenReturn(Optional.empty());
+
+        assertThrows(RecursoNoEncontradoException.class, () -> usuarioService.cambiarRol(2L, "OTRO"));
+    }
+
+    @Test
+    void eliminarUsuarioConPublicacionesLanza409() {
+        Usuario ana = usuario(2L, "ana@foro.test", "USUARIO");
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(ana));
+
+        usuarioService.eliminarUsuario(2L);
+        verify(usuarioRepository).delete(ana);
+
+        doThrow(new DataIntegrityViolationException("FK")).when(usuarioRepository).flush();
+        assertThrows(ConflictoException.class, () -> usuarioService.eliminarUsuario(2L));
     }
 
     // ===== Login y JWT =====

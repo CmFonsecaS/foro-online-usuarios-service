@@ -30,6 +30,11 @@
          ===================================================== -->
     <properties>
         <java.version>21</java.version>
+
+        <!-- Analisis de calidad y cobertura con SonarQube (local) -->
+        <jacoco.version>0.8.14</jacoco.version>
+        <sonar.projectKey>usuarios-service</sonar.projectKey>
+        <sonar.projectName>Foro Online - Usuarios</sonar.projectName>
     </properties>
 
     <!-- =====================================================
@@ -137,6 +142,35 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+
+            <!-- Cobertura de pruebas: target/site/jacoco/index.html -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>preparar-agente</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>generar-reporte</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- mvnw sonar:sonar envia el analisis a SonarQube -->
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>5.2.0.4988</version>
             </plugin>
         </plugins>
     </build>
